@@ -1,0 +1,235 @@
+{
+  "name": "Ai Video HeyGen",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.heygen.com/v2/video/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"video_inputs\": [\n    {\n      \"character\": {\n        \"type\": \"avatar\",\n        \"avatar_id\": \"Annelise_public_3\",\n        \"avatar_style\": \"normal\"\n      },\n      \"voice\": {\n        \"type\": \"text\",\n        \"input_text\": \"안녕하세요! 저는 인아입니다. 한국에서 왔고, 현재 엔터테인먼트 분야에서 활동하고 있습니다.\\n연기, 모델 활동, 그리고 카메라 앞에서 말하는 것을 정말 좋아해요.\\n저는 매 순간이 나 자신을 가장 잘 보여줄 수 있는 무대라고 믿습니다.\\n새로운 도전과 협업에 항상 열려 있으며, 계속해서 성장하고 싶어요.\\n영상 시청해 주셔서 감사합니다. 앞으로 좋은 인연으로 만나길 바랍니다!\",\n        \"voice_id\": \"pFdDMUey3sDKlE2yQKmm\",\n        \"speed\": 1.1\n      }\n    }\n  ],\n  \"dimension\": {\n    \"width\": 1280,\n    \"height\": 720\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        -320
+      ],
+      "id": "6e758304-04bb-45e8-a3cd-924aec67f46a",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dT8UWRTx0gBp4pu2",
+          "name": "HeyGen Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.heygen.com/v2/avatars",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        -720
+      ],
+      "id": "2210b492-c74b-4b5f-991b-b1bd01a7a74c",
+      "name": "Avatar",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dT8UWRTx0gBp4pu2",
+          "name": "HeyGen Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.heygen.com/v2/voices",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        -720
+      ],
+      "id": "a600cec2-0b3f-4b15-b3b0-07a69dcc6514",
+      "name": "Voice",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dT8UWRTx0gBp4pu2",
+          "name": "HeyGen Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.heygen.com/v2/avatar_group.list",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "include_public",
+              "value": "false"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        -720
+      ],
+      "id": "d08304af-285b-4cd0-a004-86851c7aef92",
+      "name": "Avatar grup",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dT8UWRTx0gBp4pu2",
+          "name": "HeyGen Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.heygen.com/v1/video_status.get",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "video_id",
+              "value": "={{ $json.data.video_id }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        -320
+      ],
+      "id": "f004f413-9727-499a-9f6b-5a2f7fe4c1f4",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "dT8UWRTx0gBp4pu2",
+          "name": "HeyGen Key"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -320
+      ],
+      "id": "582616de-047e-439a-bc0e-ceeb82e7d495",
+      "name": "When clicking ‘Execute workflow’"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avatar": {
+      "main": [
+        []
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1629883d-097a-4051-b9ac-e874b632d3a6",
+  "meta": {
+    "templateId": "5027",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab7f39a8121ad04810e3be71dc930a211d345b7e42b7ca601e7a3e7ce529adf2"
+  },
+  "id": "B9Etdeh2t6f6lWzj",
+  "tags": []
+}

@@ -1,0 +1,202 @@
+{
+  "name": "Telegram Image to Video",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [200, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CRED_ID",
+          "name": "PyyVidio_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/botYOUR_BOT_TOKEN/getFile?file_id={{ $json.message.photo[2].file_id }}"
+      },
+      "name": "Get File Path",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/file/botYOUR_BOT_TOKEN/{{ $json.result.file_path }}",
+        "responseFormat": "file"
+      },
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [600, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const imageData = $binary.data.data.toString('base64');\nreturn [{ json: { base64image: imageData, prompt: $json.message.caption } }];"
+      },
+      "name": "Encode Base64",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://api.replicate.com/v1/predictions",
+        "method": "POST",
+        "jsonParameters": true,
+        "headers": {
+          "Authorization": "Token YOUR_REPLICATE_TOKEN",
+          "Content-Type": "application/json"
+        },
+        "options": {},
+        "bodyContent": "={\n  \"version\": \"e7b96ef3b15574b23a9bb99eced6b174ce843664896d398e071e3b6c7335fd18\",\n  \"input\": {\n    \"image\": \"data:image/jpeg;base64,{{ $json.base64image }}\",\n    \"prompt\": \"{{ $json.prompt }}\"\n  }\n}"
+      },
+      "name": "Create Prediction",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.urls.get }}",
+        "method": "GET",
+        "options": {},
+        "headerParametersUi": {
+          "parameter": [
+            {
+              "name": "Authorization",
+              "value": "Token YOUR_REPLICATE_TOKEN"
+            }
+          ]
+        }
+      },
+      "name": "Wait for Prediction Done",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [1200, 300],
+      "retryOnFail": true,
+      "maxTries": 10,
+      "waitBetweenTries": 10000
+    },
+    {
+      "parameters": {
+        "sheetId": "1ll5TjwxlZVfW7v-2KFwBi5Midgp66OoWKogqakmYckE",
+        "range": "Sheet1!A:C",
+        "valueInputMode": "USER_ENTERED",
+        "data": [
+          [
+            "={{ $now.toISOString() }}",
+            "={{ $node[\"Encode Base64\"].json.prompt }}",
+            "={{ $json.output }}"
+          ]
+        ]
+      },
+      "name": "Save to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 2,
+      "position": [1400, 300],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEET_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}",
+        "text": "=🎥 *Video berhasil dibuat!*\n\nPrompt:\n{{ $node[\"Encode Base64\"].json.prompt }}\n\nTonton: {{ $json.output }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [1600, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CRED_ID",
+          "name": "PyyVidio_bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get File Path",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get File Path": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Encode Base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encode Base64": {
+      "main": [
+        [
+          {
+            "node": "Create Prediction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Prediction": {
+      "main": [
+        [
+          {
+            "node": "Wait for Prediction Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Prediction Done": {
+      "main": [
+        [
+          {
+            "node": "Save to Sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false
+}

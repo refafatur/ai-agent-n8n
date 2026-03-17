@@ -1,0 +1,218 @@
+{
+  "name": "Crypto Prediksi",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        }
+      },
+      "id": "cedde171-7873-4f50-b366-bb91b8737886",
+      "name": "Cron",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.binance.com/api/v3/ticker/price?symbol=BEAMXUSDC",
+        "options": {}
+      },
+      "id": "44120e3a-4891-4f5d-b4aa-1e5a8fca8166",
+      "name": "Get Price",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        0,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "prevPrice",
+              "value": "0.00700"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a62c2f65-55c5-41b2-9baa-8864a4d304cd",
+      "name": "Set Previous Price",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "mergeByIndex"
+      },
+      "id": "68d9c176-a2b8-43d8-970f-da115cdda902",
+      "name": "Merge Price",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 1,
+      "position": [
+        220,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json[\"price\"]}}",
+              "operation": "larger",
+              "value2": "={{$json[\"prevPrice\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "999ad31b-23b9-4578-b473-62e2108ca49f",
+      "name": "IF Prediction",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "7589479089",
+        "text": "=📊 Prediksi: BUY 🟢\n💰 Harga Sekarang: {{$json[\"price\"]}}\n📉 Harga Sebelumnya: {{$json[\"prevPrice\"]}}\n⏰ {{ new Date().toLocaleString('id-ID') }}",
+        "additionalFields": {}
+      },
+      "id": "5df5c6e8-4074-4a09-aecb-83d1994c0ca7",
+      "name": "Telegram BUY",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "webhookId": "6c734e40-b283-487f-ab19-41819b816690",
+      "credentials": {
+        "telegramApi": {
+          "id": "uSkemvlQ6FRTtrZZ",
+          "name": "3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=7589479089",
+        "text": "=📊 Prediksi: SELL 🔴\n💰 Harga Sekarang: {{$json[\"price\"]}}\n📉 Harga Sebelumnya: {{$json[\"prevPrice\"]}}\n⏰ {{ new Date().toLocaleString('id-ID') }}",
+        "additionalFields": {}
+      },
+      "id": "4acdc89b-9f92-4de9-9a48-3e9cf3c2ef63",
+      "name": "Telegram SELL",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [
+        660,
+        260
+      ],
+      "webhookId": "1b8ea6ff-89ed-4c21-a386-f6cfae52fc70",
+      "credentials": {
+        "telegramApi": {
+          "id": "uSkemvlQ6FRTtrZZ",
+          "name": "3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cron": {
+      "main": [
+        [
+          {
+            "node": "Get Price",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Set Previous Price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Price": {
+      "main": [
+        [
+          {
+            "node": "Merge Price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Previous Price": {
+      "main": [
+        [
+          {
+            "node": "Merge Price",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Price": {
+      "main": [
+        [
+          {
+            "node": "IF Prediction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Prediction": {
+      "main": [
+        [
+          {
+            "node": "Telegram BUY",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram SELL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "b7c14e32-26cf-47d9-8512-5f5a4264de61",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab7f39a8121ad04810e3be71dc930a211d345b7e42b7ca601e7a3e7ce529adf2"
+  },
+  "id": "0n5Q77Ww9mRMqMIc",
+  "tags": []
+}

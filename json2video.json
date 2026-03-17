@@ -1,0 +1,115 @@
+{
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "telegram-trigger",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [200, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "your-telegram-credentials-id",
+          "name": "Telegram Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "return [{json: {chat_id: $json[\"message\"][\"chat\"][\"id\"],text: $json[\"message\"][\"text\"]}}];"
+      },
+      "id": "extract-message",
+      "name": "Extract Message",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "url": "https://api.json2video.com/render",
+        "method": "POST",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "={\n  \"template\": \"Coba 1\",\n  \"data\": {\n    \"text\": \"{{$json.text}}\"\n  }\n}"
+      },
+      "id": "json2video-render",
+      "name": "Json2Video Render",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [600, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "your-json2video-auth-id",
+          "name": "Json2Video API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "waitFor": "time",
+        "value": 15,
+        "unit": "seconds"
+      },
+      "id": "wait-render",
+      "name": "Wait for Render",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "url": "=https://api.json2video.com/status/{{$node.\"Json2Video Render\".json[\"render_id\"]}}",
+        "method": "GET",
+        "responseFormat": "json"
+      },
+      "id": "json2video-status",
+      "name": "Json2Video Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [1000, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "your-json2video-auth-id",
+          "name": "Json2Video API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{$node.\"Extract Message\".json[\"chat_id\"]}}",
+        "text": "={{$node.\"Json2Video Status\".json[\"video_url\"]}}"
+      },
+      "id": "send-video",
+      "name": "Send Video",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [1200, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "your-telegram-credentials-id",
+          "name": "Telegram Account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [[{"node": "Extract Message", "type": "main", "index": 0}]]
+    },
+    "Extract Message": {
+      "main": [[{"node": "Json2Video Render", "type": "main", "index": 0}]]
+    },
+    "Json2Video Render": {
+      "main": [[{"node": "Wait for Render", "type": "main", "index": 0}]]
+    },
+    "Wait for Render": {
+      "main": [[{"node": "Json2Video Status", "type": "main", "index": 0}]]
+    },
+    "Json2Video Status": {
+      "main": [[{"node": "Send Video", "type": "main", "index": 0}]]
+    }
+  }
+}

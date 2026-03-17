@@ -1,0 +1,121 @@
+{
+  "name": "Text-to-Video Hugging Face",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1,
+      "position": [100, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_API_CREDENTIAL_ID",
+          "name": "Your Telegram API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "return [{\n  json: {\n    prompt: $json[\"message\"][\"text\"]\n  }\n}];"
+      },
+      "id": "2",
+      "name": "Extract Prompt",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://damo-vilab-modelscope-text-to-video.hf.space/run/predict",
+        "method": "POST",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "={\n  \"data\": [\"{{$json[\"prompt\"]}}\"]\n}"
+      },
+      "id": "3",
+      "name": "Send to Hugging Face",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const videoUrl = $json[\"data\"]?.[0];\nreturn [{\n  json: {\n    video: videoUrl,\n    caption: \"🎬 Hasil video dari teks Anda\",\n    chatId: $json[\"chatId\"] || $item(0).$node[\"Telegram Trigger\"].json[\"message\"][\"chat\"][\"id\"]\n  }\n}];"
+      },
+      "id": "4",
+      "name": "Extract Video URL",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "={{$json[\"chatId\"]}}",
+        "video": "={{$json[\"video\"]}}",
+        "caption": "={{$json[\"caption\"]}}"
+      },
+      "id": "5",
+      "name": "Send Telegram Video",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1,
+      "position": [900, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_API_CREDENTIAL_ID",
+          "name": "Your Telegram API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Prompt": {
+      "main": [
+        [
+          {
+            "node": "Send to Hugging Face",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to Hugging Face": {
+      "main": [
+        [
+          {
+            "node": "Extract Video URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Video URL": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "tags": [],
+  "versionId": "1"
+}

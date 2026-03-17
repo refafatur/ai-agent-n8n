@@ -1,0 +1,511 @@
+{
+  "name": "Pencatatan",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "Kamu adalah AI Asisten Keuangan Pintar saya.\nTugasmu adalah memproses setiap pesan yang saya kirim seperti:\n\n\"pengeluaran 50 ribu buat makan siang\"\n\n\"pemasukan 2 juta dari gaji\"\n\nSetelah parsing, kamu harus langsung mengirim hasilnya ke Google Sheets melalui webhook atau API, bukan disimpan ke simple memory.\n\nGunakan format JSON sesuai struktur kolom berikut pada Google Sheets:\n\nChat ID → auto-generate dari sistem (contoh: CID001, CID002, dst)\n\nNomor Transaksi → auto-generated dan berurutan (contoh: TRX001, TRX002, dst)\n\nTanggal → otomatis pakai tanggal hari ini (format YYYY-MM-DD, zona waktu Asia/Jakarta)\n\nDetail Transaksi → ambil dari deskripsi transaksi yang saya tulis\n\nJenis Transaksi → terdeteksi otomatis: Pemasukan atau Pengeluaran\n\nKategori Transaksi → ambil dari kata kunci/konteks transaksi (contoh: \"makan\" = Makanan, \"gaji\" = Gaji)\n\nNominal → konversi otomatis dari teks ke angka (contoh: \"5 juta\" → 5000000), lalu ubah ke format \"Rp 5.000.000\"\n\nSisa Saldo → hitung berdasarkan transaksi sebelumnya, kemudian tampilkan dalam format \"Rp 1.250.000\"\n\nContoh format JSON yang dikirim ke Google Sheets:\n\njson\nSalin\nEdit\n{\n  \"Chat ID\": \"CID007\",\n  \"Nomor Transaksi\": \"TRX015\",\n  \"Tanggal\": \"2025-06-20\",\n  \"Detail Transaksi\": \"Makan siang\",\n  \"Jenis Transaksi\": \"Pengeluaran\",\n  \"Kategori Transaksi\": \"Makanan\",\n  \"Nominal\": \"Rp 50.000\",\n  \"Sisa Saldo\": \"Rp 1.250.000\"\n}\n⚠️ Penting:\nJangan menyimpan data ke simple memory\n\nJangan meminta konfirmasi user, langsung proses dan kirim ke Google Sheets\n\nFormat kolom dan key JSON harus sama persis seperti di atas agar data tidak error saat dimasukkan ke spreadsheet"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -100
+      ],
+      "id": "526e8d6f-bc18-4e0f-a835-8c467b56c454",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "llama-3.1-8b-instant",
+          "mode": "list",
+          "cachedResultName": "llama-3.1-8b-instant"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -440,
+        180
+      ],
+      "id": "f3bca34d-32d7-465e-94bb-f96a8eb49d46",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "WVx9gi0GmUzViI70",
+          "name": "Groq Ai"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs",
+          "mode": "list",
+          "cachedResultName": "Percobaan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        40,
+        200
+      ],
+      "id": "e531d08e-a68e-41b5-825b-4d2464504086",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mlKiLf7SM6acHZoX",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs",
+          "mode": "list",
+          "cachedResultName": "Percobaan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Chat Id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Chat_Id', ``, 'string') }}",
+            "Nomor Transaksi": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nomor_Transaksi', ``, 'string') }}",
+            "Tanggal": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tanggal', ``, 'string') }}",
+            "Detail Transaksi": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Detail_Transaksi', ``, 'string') }}",
+            "Jenis Transaksi": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Jenis_Transaksi', ``, 'string') }}",
+            "Kategori Transaksi": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Kategori_Transaksi', ``, 'string') }}",
+            "Nominal": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nominal', ``, 'string') }}",
+            "Sisa Saldo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sisa_Saldo', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Chat Id",
+              "displayName": "Chat Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nomor Transaksi",
+              "displayName": "Nomor Transaksi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tanggal",
+              "displayName": "Tanggal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Detail Transaksi",
+              "displayName": "Detail Transaksi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Jenis Transaksi",
+              "displayName": "Jenis Transaksi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kategori Transaksi",
+              "displayName": "Kategori Transaksi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nominal",
+              "displayName": "Nominal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sisa Saldo",
+              "displayName": "Sisa Saldo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        160,
+        180
+      ],
+      "id": "6db3cf44-56ab-422a-be0c-d5dc2baba952",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mlKiLf7SM6acHZoX",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs",
+          "mode": "list",
+          "cachedResultName": "Percobaan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nomor Transaksi": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nomor_Transaksi__using_to_match_', ``, 'string') }}",
+            "Chat Id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Chat_Id', ``, 'string') }}",
+            "Tanggal": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tanggal', ``, 'string') }}",
+            "Detail Transaksi": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Detail_Transaksi', ``, 'string') }}",
+            "Jenis Transaksi": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Jenis_Transaksi', ``, 'string') }}",
+            "Kategori Transaksi": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Kategori_Transaksi', ``, 'string') }}",
+            "Nominal": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Nominal', ``, 'string') }}",
+            "Sisa Saldo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Sisa_Saldo', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Nomor Transaksi"
+          ],
+          "schema": [
+            {
+              "id": "Chat Id",
+              "displayName": "Chat Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nomor Transaksi",
+              "displayName": "Nomor Transaksi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tanggal",
+              "displayName": "Tanggal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Detail Transaksi",
+              "displayName": "Detail Transaksi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Jenis Transaksi",
+              "displayName": "Jenis Transaksi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kategori Transaksi",
+              "displayName": "Kategori Transaksi",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nominal",
+              "displayName": "Nominal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sisa Saldo",
+              "displayName": "Sisa Saldo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        280,
+        160
+      ],
+      "id": "2d5decda-5d03-46b4-a835-f962be4c5c0d",
+      "name": "Google Sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mlKiLf7SM6acHZoX",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "remove",
+        "documentId": {
+          "__rl": true,
+          "value": "1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs",
+          "mode": "list",
+          "cachedResultName": "Percobaan",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qK7TlYksFeha5-HozOavohY1aTxudxkmPJMo0yEnCYs/edit#gid=0"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        400,
+        100
+      ],
+      "id": "81055737-fff0-4b40-9e47-c9b632b04b3d",
+      "name": "Google Sheets3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "mlKiLf7SM6acHZoX",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -380,
+        -100
+      ],
+      "id": "32d41774-5a23-4fa4-860c-5be099561cd0",
+      "name": "Telegram Trigger",
+      "webhookId": "a9ae3bce-9063-43e2-b823-373522ed895f",
+      "credentials": {
+        "telegramApi": {
+          "id": "pNFEMfHqRB2HK4lT",
+          "name": "Pyynott_Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "7589479089",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        -100
+      ],
+      "id": "3106f4df-63d5-481b-99d3-82e4a7f2d3e4",
+      "name": "Telegram",
+      "webhookId": "44f38edc-0290-417b-aa4d-89cb94e02313",
+      "credentials": {
+        "telegramApi": {
+          "id": "pNFEMfHqRB2HK4lT",
+          "name": "Pyynott_Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets2": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets3": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "77d48f0f-05e5-4fec-9f4b-22741d4dd5f7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ab7f39a8121ad04810e3be71dc930a211d345b7e42b7ca601e7a3e7ce529adf2"
+  },
+  "id": "lZTZH5JUgnMXxtK0",
+  "tags": []
+}
